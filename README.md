@@ -1,20 +1,21 @@
-# Simple Python Calculator
+# Simple Command-Line Calculator
 
-A basic command-line calculator written in Python that performs addition, subtraction, multiplication, and division.
+This is a basic Python command-line calculator that supports fundamental arithmetic operations.
 
 ## Features
 
-- Addition
-- Subtraction
-- Multiplication
-- Division (with zero division error handling)
-- User-friendly interactive menu
+- Addition (`+`)
+- Subtraction (`-`)
+- Multiplication (`*`)
+- Division (`/`)
+- Exponentiation (`**`)
 
 ## How to Run
 
-1.  **Save the file**: Save the `calculator.py` file to your local machine.
-2.  **Open a terminal**: Navigate to the directory where you saved the file.
-3.  **Run the script**: Execute the script using Python:
+1.  Save the `calculator.py` file to your local machine.
+2.  Open a terminal or command prompt.
+3.  Navigate to the directory where you saved the file.
+4.  Run the script using Python:
 
     ```bash
     python calculator.py
@@ -22,41 +23,15 @@ A basic command-line calculator written in Python that performs addition, subtra
 
 ## Usage
 
-Upon running the script, you will be presented with a menu of operations. Enter the number corresponding to your desired operation (1-4) or '5' to exit. You will then be prompted to enter two numbers for the calculation.
+The calculator will prompt you to enter numbers and an operator. Follow the on-screen instructions.
 
-### Example Interaction
+Example interaction:
 
 ```
-Simple Python Calculator
-
-Select operation:
-1. Add
-2. Subtract
-3. Multiply
-4. Divide
-5. Exit
-Enter choice(1/2/3/4/5): 1
-Enter first number: 10
-Enter second number: 5
-10.0 + 5.0 = 15.0
-
-Select operation:
-1. Add
-2. Subtract
-3. Multiply
-4. Divide
-5. Exit
-Enter choice(1/2/3/4/5): 4
-Enter first number: 20
-Enter second number: 0
-Cannot divide by zero!
-
-Select operation:
-1. Add
-2. Subtract
-3. Multiply
-4. Divide
-5. Exit
-Enter choice(1/2/3/4/5): 5
-Exiting calculator. Goodbye!
+Enter first number (or 'quit' to exit): 5
+Enter operator (+, -, *, /, **): **
+Enter second number: 3
+Result: 125.0
 ```
+
+To exit the calculator, type `quit` when prompted for the first number.
