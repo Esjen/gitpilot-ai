@@ -16,20 +16,16 @@ def power(a, b):
     return a ** b
 
 def calculate(expression):
-    """
-    Parses a simple arithmetic expression of the form "number operator number"
-    and returns the result.
-    """
     parts = expression.split()
     if len(parts) != 3:
-        raise ValueError("Invalid expression format. Use 'a op b'")
-    
+        raise ValueError("Invalid expression format. Use 'operand1 operator operand2'")
+
     try:
         num1 = float(parts[0])
         operator = parts[1]
         num2 = float(parts[2])
     except ValueError:
-        raise ValueError("Invalid numbers in expression.")
+        raise ValueError("Operands must be valid numbers.")
 
     if operator == '+':
         return add(num1, num2)
@@ -39,19 +35,17 @@ def calculate(expression):
         return multiply(num1, num2)
     elif operator == '/':
         return divide(num1, num2)
-    elif operator == '^':
+    elif operator == '**' or operator == '^':
         return power(num1, num2)
     else:
-        raise ValueError(f"Unsupported operator: {operator}")
+        raise ValueError(f"Unknown operator: {operator}")
 
 if __name__ == "__main__":
-    print("Simple Command-Line Calculator")
-    print("Supported operators: +, -, *, /, ^")
-    print("Enter expressions like '5 + 3' or '2 ^ 3'. Type 'quit' to exit.")
-
+    print("Simple Calculator")
+    print("Supported operations: +, -, *, /, **, ^")
     while True:
         try:
-            user_input = input("\nEnter expression: ")
+            user_input = input("Enter expression (e.g., '2 ** 3') or 'quit': ")
             if user_input.lower() == 'quit':
                 break
             result = calculate(user_input)
