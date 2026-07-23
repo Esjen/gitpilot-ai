@@ -1,56 +1,56 @@
-def add(a, b):
-    return a + b
+def add(x, y):
+    return x + y
 
-def subtract(a, b):
-    return a - b
+def subtract(x, y):
+    return x - y
 
-def multiply(a, b):
-    return a * b
+def multiply(x, y):
+    return x * y
 
-def divide(a, b):
-    if b == 0:
-        raise ValueError("Cannot divide by zero!")
-    return a / b
+def divide(x, y):
+    if y == 0:
+        return "Error! Division by zero."
+    return x / y
 
-def power(a, b):
-    return a ** b
+def power(x, y):
+    return x ** y
 
-def calculate(expression):
-    parts = expression.split()
-    if len(parts) != 3:
-        raise ValueError("Invalid expression format. Use 'operand1 operator operand2'")
+def main():
+    print("Simple Calculator")
+    print("Select operation:")
+    print("1. Add")
+    print("2. Subtract")
+    print("3. Multiply")
+    print("4. Divide")
+    print("5. Power")
 
-    try:
-        num1 = float(parts[0])
-        operator = parts[1]
-        num2 = float(parts[2])
-    except ValueError:
-        raise ValueError("Operands must be valid numbers.")
+    while True:
+        choice = input("Enter choice(1/2/3/4/5): ")
 
-    if operator == '+':
-        return add(num1, num2)
-    elif operator == '-':
-        return subtract(num1, num2)
-    elif operator == '*':
-        return multiply(num1, num2)
-    elif operator == '/':
-        return divide(num1, num2)
-    elif operator == '**' or operator == '^':
-        return power(num1, num2)
-    else:
-        raise ValueError(f"Unknown operator: {operator}")
+        if choice in ('1', '2', '3', '4', '5'):
+            try:
+                num1 = float(input("Enter first number: "))
+                num2 = float(input("Enter second number: "))
+            except ValueError:
+                print("Invalid input. Please enter numbers only.")
+                continue
+
+            if choice == '1':
+                print(f"{num1} + {num2} = {add(num1, num2)}")
+            elif choice == '2':
+                print(f"{num1} - {num2} = {subtract(num1, num2)}")
+            elif choice == '3':
+                print(f"{num1} * {num2} = {multiply(num1, num2)}")
+            elif choice == '4':
+                print(f"{num1} / {num2} = {divide(num1, num2)}")
+            elif choice == '5':
+                print(f"{num1} ** {num2} = {power(num1, num2)}")
+            
+            next_calculation = input("Let's do next calculation? (yes/no): ")
+            if next_calculation.lower() == "no":
+                break
+        else:
+            print("Invalid input. Please enter a valid choice.")
 
 if __name__ == "__main__":
-    print("Simple Calculator")
-    print("Supported operations: +, -, *, /, **, ^")
-    while True:
-        try:
-            user_input = input("Enter expression (e.g., '2 ** 3') or 'quit': ")
-            if user_input.lower() == 'quit':
-                break
-            result = calculate(user_input)
-            print(f"Result: {result}")
-        except ValueError as e:
-            print(f"Error: {e}")
-        except Exception as e:
-            print(f"An unexpected error occurred: {e}")
+    main()
