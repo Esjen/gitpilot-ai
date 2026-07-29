@@ -34,6 +34,7 @@ Enter second number: 3
 Result: 125.0
 
 Testing GitHub → AI → Slack integration
+Testing GitHub → AI → Slack integration/Github node n8n
 ```
 
 To exit the calculator, type `quit` when prompted for the first number.
