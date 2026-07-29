@@ -1,0 +1,467 @@
+{
+  "name": "GitPilot AI - Real-time GitHub Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        832,
+        160
+      ],
+      "id": "ca9d246f-4202-4f03-9ce3-05c4c09f9534",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "jR3lp4Sthu0e8mRE",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this GitHub push event.\n\nRepository:\n{{$json.body.repository.full_name}}\n\nAuthor:\n{{$json.body.pusher.name}}\n\nBranch:\n{{$json.body.ref}}\n\nCommit Message:\n{{$json.body.head_commit.message}}\n\nFiles Modified:\n{{$json.body.head_commit.modified}}\n\nGenerate a professional Slack update in under 100 words.",
+        "options": {
+          "systemMessage": "You are an engineering assistant.\n\nGenerate a Slack-ready update for a GitHub push event.\n\nRequirements:\n- Start with 🚀 New GitHub Push\n- Use Slack markdown (*bold* for headings).\n- Include:\n  • Repository\n  • Branch\n  • Author\n  • Commit Message\n  • Files Changed\n  • Summary\n- Keep the message under 120 words.\n- Do not include code blocks or JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        -64
+      ],
+      "id": "4f9cad98-5f49-4e89-a144-3eee977baa36",
+      "name": "AI Agent (Push)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this GitHub pull request.\n\nRepository:\n{{$json.body.repository.full_name}}\n\nTitle:\n{{$json.body.pull_request.title}}\n\nDescription:\n{{$json.body.pull_request.body}}\n\nAuthor:\n{{$json.body.pull_request.user.login}}\n\nSource Branch:\n{{$json.body.pull_request.head.ref}}\n\nTarget Branch:\n{{$json.body.pull_request.base.ref}}\n\nState:\n{{$json.body.pull_request.state}}",
+        "options": {
+          "systemMessage": "You are an AI engineering assistant specializing in GitHub pull request analysis.\n\nAnalyze the pull request and create a professional Slack update.\n\nInclude:\n\n• Pull Request title\n• Repository\n• Author\n• Source branch\n• Target branch\n• Summary of the proposed changes\n• Likely impact on the project\n• Review status\n\nReview status should be one of:\n- Ready for Review\n- Needs More Information\n\nIf the pull request description is empty or lacks enough context, return \"Needs More Information\".\n\nRules:\n- Do not invent information.\n- Keep the response under 150 words.\n- Use Slack markdown."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        816,
+        944
+      ],
+      "id": "567f2c03-cf8e-41ee-ba5a-6305616b430b",
+      "name": "AI Agent (PR)"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        864,
+        1168
+      ],
+      "id": "39f8583a-ecd8-4dea-bd04-80fabfb26c82",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "jR3lp4Sthu0e8mRE",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this GitHub issue.\n\nRepository:\n{{$json.body.repository.full_name}}\n\nIssue Title:\n{{$json.body.issue.title}}\n\nDescription:\n{{$json.body.issue.body}}\n\nAuthor:\n{{$json.body.issue.user.login}}\n\nIssue Number:\n#{{$json.body.issue.number}}\n\nState:\n{{$json.body.issue.state}}\n\nLabels:\n{{$json.body.issue.labels}}",
+        "options": {
+          "systemMessage": "You are an AI engineering assistant responsible for triaging GitHub issues.\n\nAnalyze the issue and generate a professional Slack update.\n\nYour response must include:\n\n• Issue Title\n• Repository\n• Author\n• Category (choose ONE):\n  - Bug\n  - Feature Request\n  - Documentation\n  - Enhancement\n  - Question\n\n• Priority (choose ONE):\n  - Low\n  - Medium\n  - High\n\n• A concise summary of the issue.\n• A recommended next step for the engineering team.\n\nRules:\n- Do not invent information.\n- Base your classification only on the issue title and description.\n- Keep the response under 150 words.\n- Format the response using Slack markdown."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        432
+      ],
+      "id": "276dfefa-21d2-42a7-bb1c-498823049e5c",
+      "name": "AI Agent (Issue)"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        848,
+        688
+      ],
+      "id": "078b3961-c459-42a1-9d2b-fd13cd40ef5d",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "jR3lp4Sthu0e8mRE",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "owner": {
+          "__rl": true,
+          "value": "Esjen",
+          "mode": "list",
+          "cachedResultName": "Esjen",
+          "cachedResultUrl": "https://github.com/Esjen"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "gitpilot-ai",
+          "mode": "list",
+          "cachedResultName": "gitpilot-ai",
+          "cachedResultUrl": "https://github.com/Esjen/gitpilot-ai"
+        },
+        "events": [
+          "push",
+          "pull_request",
+          "issues"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        528
+      ],
+      "id": "f775e9fc-310c-4807-b48a-838cb2983a0b",
+      "name": "GitHub Trigger (Push, PR, Issues)  ",
+      "webhookId": "776b2f4a-018f-4fa3-a0ec-40965424e14b",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "LFc4AWU4PidRRAQ4",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.headers[\"x-github-event\"]}}",
+                    "rightValue": "push",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1dddf3e7-3b88-4ede-8abf-913ff8c9eada"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "push"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "221a33ca-c485-4be4-b08d-c97f87eafd0b",
+                    "leftValue": "={{$json.headers[\"x-github-event\"]}}",
+                    "rightValue": "pull_request",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pull_request"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7ee0e121-159e-495b-a325-033988283a9d",
+                    "leftValue": "={{$json.headers[\"x-github-event\"]}}",
+                    "rightValue": "issues",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "issues"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        512
+      ],
+      "id": "918da89e-43c4-42b6-8293-93a35628ceda",
+      "name": "Switch (Event Routing)"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BLDMFM483",
+          "mode": "list",
+          "cachedResultName": "all-ai-automation-lab"
+        },
+        "text": "=🚀 *New GitHub Push Detected*\n\n{{$json.output}}\n\n---\n🤖 Powered by n8n AI",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1904,
+        432
+      ],
+      "id": "7e4d1cbf-8416-40c9-840c-b410a1f70987",
+      "name": "Send a message(Slack Notifications)",
+      "webhookId": "c0ecc4af-34a1-4e1f-b93d-3a8fe79d2990",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "mhObnASw76bwnZ1d",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## GitHub Events\n\nReceives GitHub webhook events.\n\nSupported events:\n• Push\n• Pull Request\n• Issues\n\nThis is the entry point of the workflow.",
+        "height": 384,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        448
+      ],
+      "id": "aea04130-5353-435a-a436-4ec261ff155e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Routes incoming GitHub events\nto the correct AI assistant.\n\npush → Push AI\npull_request → PR AI\nissues → Issue AI",
+        "height": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        448
+      ],
+      "id": "c697fa05-cbbd-49c4-b37e-1586bcaaf43d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Event Routing"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        384
+      ],
+      "id": "daeb2ac5-516a-497e-87c0-0d9ac87644dc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## AI Analysis\n\nEach AI Agent specializes in a\nspecific GitHub event.\n\n• Push → Summarizes commits\n• PR → Reviews pull requests\n• Issues → Classifies & prioritizes issues",
+        "height": 1552,
+        "width": 288,
+        "color": "#36BA5D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -176
+      ],
+      "id": "c73b9925-9b0f-4494-8c55-c255f9b3c964",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Slack Notifications\n\n\nPosts AI-generated engineering\nupdates to Slack.\n\nProvides concise, readable\nnotifications instead of raw\nGitHub webhook payloads.",
+        "height": 464,
+        "color": "#AC77BB"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        320
+      ],
+      "id": "e89feeb2-3e03-4779-8c5c-83c8591d3905",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Push)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Push)": {
+      "main": [
+        [
+          {
+            "node": "Send a message(Slack Notifications)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (PR)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (Issue)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (Issue)": {
+      "main": [
+        [
+          {
+            "node": "Send a message(Slack Notifications)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (PR)": {
+      "main": [
+        [
+          {
+            "node": "Send a message(Slack Notifications)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Trigger (Push, PR, Issues)  ": {
+      "main": [
+        [
+          {
+            "node": "Switch (Event Routing)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch (Event Routing)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (Push)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent (PR)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent (Issue)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5519b6e8-75cd-40f1-b6ec-1d7700d65084",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8dda1a167da9544612022869a760e0b0db394d1d8d4b6e618cb1841ded579cd"
+  },
+  "nodeGroups": [],
+  "id": "isqgQDS7BLsjMjmY",
+  "tags": []
+}
