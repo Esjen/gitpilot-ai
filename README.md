@@ -32,6 +32,8 @@ Enter first number (or 'quit' to exit): 5
 Enter operator (+, -, *, /, **): **
 Enter second number: 3
 Result: 125.0
+
+Testing GitHub → AI → Slack integration
 ```
 
 To exit the calculator, type `quit` when prompted for the first number.
