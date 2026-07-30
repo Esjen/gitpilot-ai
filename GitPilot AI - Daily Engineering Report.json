@@ -1,0 +1,433 @@
+{
+  "name": "GitPilot AI - Daily Engineering Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        224
+      ],
+      "id": "84d47ddb-d42a-443f-8825-f5ed962f4e03",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## 🕘 Schedule\n\nRuns every morning at 9:00 AM.\n\nGenerates an AI summary\nof repository activity.",
+        "height": 272,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        112
+      ],
+      "id": "20e0fb1b-92c2-4c30-9159-196e4b005bca",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Esjen/gitpilot-ai/commits",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        272,
+        384
+      ],
+      "id": "7565bf34-fe1a-46ae-8490-f6222ff9d13d",
+      "name": "Get Recent Commits",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "LFc4AWU4PidRRAQ4",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Esjen/gitpilot-ai/pulls",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "44e1115d-cfad-4300-9992-9ec41e24a250",
+      "name": "Get Open Pull Requests",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "LFc4AWU4PidRRAQ4",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Esjen/gitpilot-ai/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "10"
+            },
+            {
+              "name": "state",
+              "value": "open"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        80
+      ],
+      "id": "6e57776d-fb46-4fa5-b0f6-28d17462699a",
+      "name": "Get Open Issues",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "LFc4AWU4PidRRAQ4",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        272
+      ],
+      "id": "b5988cf2-3146-40cd-96e5-a20d6b6c24ea",
+      "name": "Merge Commits + PRs"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        896,
+        176
+      ],
+      "id": "4fb8c27a-02ee-4f7d-9912-28266d668ebe",
+      "name": "Merge All GitHub Data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate today's engineering report from the repository activity below.\n\n{{$json.report}}",
+        "options": {
+          "systemMessage": "You are an experienced Engineering Manager.\n\nYou receive a formatted summary of GitHub repository activity.\n\nGenerate a professional Daily Engineering Report for Slack.\n\nYour report must include:\n\n📌 Repository\n📈 Activity Summary\n✨ Key Development Highlights\n📂 Pull Requests\n🐞 Open Issues\n⚠️ Risks or Blockers\n🎯 Suggested Priorities\n\nRequirements:\n- Use Slack markdown.\n- Maximum 250 words.\n- Be concise and professional.\n- If there are no pull requests or issues, clearly mention that.\n- Do not invent information."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1344,
+        176
+      ],
+      "id": "01f98b56-7d0f-429e-bd5b-31d13f28ada2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const commits = [];\nconst pullRequests = [];\nconst issues = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n\n  // Commit\n  if (data.commit) {\n    commits.push(`• ${data.commit.message}`);\n  }\n\n  // Pull Request\n  else if (data.pull_request) {\n    pullRequests.push(`• ${data.title}`);\n  }\n\n  // Issue (ignore PRs because GitHub exposes PRs as issues too)\n  else if (data.title && !data.pull_request) {\n    issues.push(`• ${data.title}`);\n  }\n}\n\nconst report = `Repository: Esjen/gitpilot-ai\n\nRecent Commits\n--------------\n${commits.length ? commits.join('\\n') : 'None'}\n\nOpen Pull Requests\n------------------\n${pullRequests.length ? pullRequests.join('\\n') : 'None'}\n\nOpen Issues\n-----------\n${issues.length ? issues.join('\\n') : 'None'}\n`;\n\nreturn [\n  {\n    json: {\n      report,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        176
+      ],
+      "id": "5fc87e98-e664-460d-b72b-b4303eec2f5f",
+      "name": "Format GitHub Activity"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        400
+      ],
+      "id": "a101b0b9-1606-4871-9b38-32db5e12a577",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "jR3lp4Sthu0e8mRE",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BLDMFM483",
+          "mode": "list",
+          "cachedResultName": "all-ai-automation-lab"
+        },
+        "text": "=🚀 *Daily Engineering Report*\n\n{{$json.output}}\n\n━━━━━━━━━━━━━━━━━━━━\n\n🤖 Generated automatically by GitPilot AI",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1696,
+        176
+      ],
+      "id": "5778a20d-5cfd-4b75-8ea0-2938aaebc2c2",
+      "name": "Send a message",
+      "webhookId": "4ba362e5-5b4b-4864-93c1-edeb1e927723",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "mhObnASw76bwnZ1d",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "##GitHub Data Collection\n\nRetrieves commits,\npull requests,\nand issues from GitHub.",
+        "height": 640,
+        "width": 848,
+        "color": "#3BC99F"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -64
+      ],
+      "id": "ad27e7c8-d334-488d-8cd4-8e8065cac2f8",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Data Formatter\n\nConverts raw GitHub API\nresponses into a clean\nsummary for the AI.",
+        "height": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        32
+      ],
+      "id": "c96ceec3-940c-4bbe-9768-1124d4dc34ea",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Generates a professional\ndaily engineering report\nusing repository activity.",
+        "height": 512,
+        "width": 256,
+        "color": "#A665B3"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        32
+      ],
+      "id": "4413b5a1-bf96-4711-bafb-3a8a64791674",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Posts the engineering\nreport automatically\nto the team channel.",
+        "height": 512,
+        "color": "#E5872E"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        32
+      ],
+      "id": "560fd3c0-d0a0-4f6b-b172-68e4d59ec060",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Recent Commits",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Open Pull Requests",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Open Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recent Commits": {
+      "main": [
+        [
+          {
+            "node": "Get Open Pull Requests",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Commits + PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Open Pull Requests": {
+      "main": [
+        [
+          {
+            "node": "Get Open Issues",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Commits + PRs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get Open Issues": {
+      "main": [
+        [
+          {
+            "node": "Merge All GitHub Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Commits + PRs": {
+      "main": [
+        [
+          {
+            "node": "Merge All GitHub Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All GitHub Data": {
+      "main": [
+        [
+          {
+            "node": "Format GitHub Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format GitHub Activity": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6bc434d1-4eca-47c0-8db9-26bf824900cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8dda1a167da9544612022869a760e0b0db394d1d8d4b6e618cb1841ded579cd"
+  },
+  "nodeGroups": [],
+  "id": "gSkftFJYbdLKF503",
+  "tags": []
+}
